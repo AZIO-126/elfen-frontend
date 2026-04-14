@@ -5,6 +5,8 @@ import Link from "next/link"
 import { AgentAvatar } from "@/components/agents/AgentAvatar"
 import { AGENTS } from "@/lib/mock/agents"
 import { CLAIMED_PO_ROWS, PICK_TASKS } from "@/lib/mock/sessions"
+import { ClaimedOrdersModal } from "@/components/session/ClaimedOrdersModal"
+import { useUIStore } from "@/lib/store/useUIStore"
 
 interface Props {
   params: { agentId: string }
@@ -15,6 +17,7 @@ export default function NewSessionPage({ params }: Props) {
   const router = useRouter()
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [inputValue, setInputValue] = useState("")
+  const { openClaimedOrdersModal } = useUIStore()
 
   const toggleRow = (id: string) => {
     setSelected(prev => {
@@ -153,6 +156,7 @@ export default function NewSessionPage({ params }: Props) {
             <span style={{ fontSize: 11, background: "#DBEAFE", color: "#1E40AF", padding: "2px 7px", borderRadius: 4 }}>✉ 1 待发送</span>
             <span style={{ fontSize: 11, background: "#ECFDF5", color: "#0D3B1E", padding: "2px 7px", borderRadius: 4 }}>✓ 8 已完成</span>
             <button
+              onClick={openClaimedOrdersModal}
               style={{ marginLeft: "auto", fontSize: 11, color: "#5C6370", background: "#F7F8F9", border: "1px solid #E5E7EB", borderRadius: 4, padding: "3px 8px", cursor: "pointer", fontFamily: "inherit" }}
             >
               展开详情 ↗
@@ -216,6 +220,8 @@ export default function NewSessionPage({ params }: Props) {
       <div style={{ position: "absolute", bottom: 20, fontSize: 12, color: "#9CA3AF" }}>
         Elfen can make mistakes. Please double-check responses.
       </div>
+
+      <ClaimedOrdersModal />
     </div>
   )
 }
