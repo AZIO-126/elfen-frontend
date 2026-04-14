@@ -1,5 +1,5 @@
 "use client"
-import { use, useState } from "react"
+import { use, useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { AgentAvatar } from "@/components/agents/AgentAvatar"
@@ -18,7 +18,20 @@ export default function NewSessionPage({ params }: Props) {
   const router = useRouter()
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [inputValue, setInputValue] = useState("")
+  const [pendingRefIds, setPendingRefIds] = useState<string[]>([])
   const { openClaimedOrdersModal } = useUIStore()
+
+  // Bug #6: read sessionStorage pendingRefs set by ClaimedOrdersModal → Reference 到 Chat
+  useEffect(() => {
+    const raw = sessionStorage.getItem("pendingRefs")
+    if (raw) {
+      try {
+        const ids: string[] = JSON.parse(raw)
+        setPendingRefIds(ids)
+        sessionStorage.removeItem("pendingRefs")  // consume once
+      } catch { /* ignore parse errors */ }
+    }
+  }, [])
 
   const toggleRow = (id: string) => {
     setSelected(prev => {
@@ -61,6 +74,26 @@ export default function NewSessionPage({ params }: Props) {
             <span style={{ fontSize: 16, color: "#9CA3AF", cursor: "pointer" }}>▼</span>
           </div>
         </div>
+
+        {/* Pending Reference chips (from ClaimedOrdersModal → sessionStorage) */}
+        {pendingRefIds.length > 0 && (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
+            {pendingRefIds.map(id => (
+              <span
+                key={id}
+                style={{ display: "flex", alignItems: "center", gap: 4, background: "#F7F8F9", border: "1px solid #E5E7EB", borderRadius: 6, padding: "3px 10px", fontSize: 12, fontWeight: 500, color: "#3F4550" }}
+              >
+                📎 {id}
+                <button
+                  onClick={() => setPendingRefIds(prev => prev.filter(i => i !== id))}
+                  style={{ border: "none", background: "transparent", cursor: "pointer", padding: 0, fontSize: 12, color: "#9CA3AF", lineHeight: 1 }}
+                  onMouseEnter={e => (e.currentTarget.style.color = "#DC2626")}
+                  onMouseLeave={e => (e.currentTarget.style.color = "#9CA3AF")}
+                >×</button>
+              </span>
+            ))}
+          </div>
+        )}
 
         {/* Input box */}
         <div style={{ border: "1px solid #E5E7EB", borderRadius: 8, background: "#FFFFFF", marginBottom: 28 }}
