@@ -159,14 +159,36 @@ export default function SessionPage({ params, searchParams }: Props) {
     })
   }
 
+  // Auto-advance running → complete after 3 seconds
+  useEffect(() => {
+    if (sessionState === "running") {
+      const timer = setTimeout(() => {
+        router.push("?state=complete")
+      }, 3000)
+      return () => clearTimeout(timer)
+    }
+  }, [sessionState, router])
+
   const handleSend = () => {
     if (!inputValue.trim()) return
     setInputValue("")
     clearRows()
+    if (sessionState === "action-point" || sessionState === "multi-select") {
+      router.push("?state=email-reply")
+    }
   }
 
   const handleSuggestion = (s: string) => {
-    setInputValue(s)
+    if (s.includes("催函") || s.includes("催发票")) {
+      router.push("?state=email-reply")
+    } else if (s.includes("Excel")) {
+      window.alert("已导出 AP-2026-03.xlsx")
+    } else if (s === "全选认领") {
+      setClaimSelected(new Set(claimRows.map(r => r.id)))
+      router.push("?state=running")
+    } else {
+      setInputValue(s)
+    }
   }
 
   const handleOpenCanvas = (idx: number) => {
@@ -252,8 +274,11 @@ export default function SessionPage({ params, searchParams }: Props) {
                   <SuggestionBubbles
                     suggestions={["全选认领", "只认领 Acme 的"]}
                     onSelect={s => {
-                      if (s === "全选认领") setClaimSelected(new Set(claimRows.map(r => r.id)))
-                      else setClaimSelected(new Set(claimRows.filter(r => r.vendor.includes("Acme")).map(r => r.id)))
+                      if (s === "全选认领") {
+                        handleSuggestion(s)
+                      } else {
+                        setClaimSelected(new Set(claimRows.filter(r => r.vendor.includes("Acme")).map(r => r.id)))
+                      }
                     }}
                   />
 

@@ -1,3 +1,5 @@
+"use client"
+
 import { TopBar } from "@/components/layout/TopBar"
 
 const CONNECTORS = [
@@ -18,7 +20,10 @@ export default function ConnectorsPage() {
             <h1 style={{ fontSize: 22, fontWeight: 600, color: "#1A1D21", margin: "0 0 4px" }}>Connectors</h1>
             <p style={{ fontSize: 13, color: "#5C6370", margin: 0 }}>跨 Agent 的数据源连接总览</p>
           </div>
-          <button style={{ height: 36, padding: "0 16px", background: "#1B6B3A", color: "#FFFFFF", border: "none", borderRadius: 6, fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "inherit" }}>
+          <button
+            onClick={() => window.alert("Connector 配置功能即将推出")}
+            style={{ height: 36, padding: "0 16px", background: "#1B6B3A", color: "#FFFFFF", border: "none", borderRadius: 6, fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "inherit" }}
+          >
             + 添加新 Connector
           </button>
         </div>
@@ -48,8 +53,18 @@ export default function ConnectorsPage() {
                 <td style={{ padding: "12px 16px", fontSize: 13, color: "#9CA3AF" }}>{c.lastSync}</td>
                 <td style={{ padding: "12px 16px" }}>
                   <div style={{ display: "flex", gap: 6 }}>
-                    <button style={{ height: 28, padding: "0 10px", border: "1px solid #E5E7EB", borderRadius: 4, fontSize: 12, background: "#FFFFFF", cursor: "pointer", fontFamily: "inherit" }}>测试</button>
-                    <button style={{ height: 28, padding: "0 10px", border: "1px solid #E5E7EB", borderRadius: 4, fontSize: 12, background: "#FFFFFF", cursor: "pointer", fontFamily: "inherit" }}>日志</button>
+                    <button
+                      onClick={() => window.alert("连接测试中... 连接成功 ✓")}
+                      style={{ height: 28, padding: "0 10px", border: "1px solid #E5E7EB", borderRadius: 4, fontSize: 12, background: "#FFFFFF", cursor: "pointer", fontFamily: "inherit" }}
+                    >
+                      测试
+                    </button>
+                    <button
+                      onClick={() => window.alert("日志功能即将推出")}
+                      style={{ height: 28, padding: "0 10px", border: "1px solid #E5E7EB", borderRadius: 4, fontSize: 12, background: "#FFFFFF", cursor: "pointer", fontFamily: "inherit" }}
+                    >
+                      日志
+                    </button>
                   </div>
                 </td>
               </tr>

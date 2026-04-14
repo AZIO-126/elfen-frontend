@@ -1,6 +1,8 @@
 "use client"
+import { useState } from "react"
 import { TopBar } from "@/components/layout/TopBar"
 import { AgentCard } from "@/components/agents/AgentCard"
+import { ToastNotification } from "@/components/layout/ToastNotification"
 import { AGENTS } from "@/lib/mock/agents"
 
 function NewAgentCard() {
@@ -35,6 +37,8 @@ function NewAgentCard() {
 }
 
 export default function AgentsPage() {
+  const [toastVisible, setToastVisible] = useState(true)
+
   return (
     <div className="flex flex-col h-full overflow-hidden">
       <TopBar
@@ -82,6 +86,13 @@ export default function AgentsPage() {
           ))}
         </div>
       </div>
+
+      <ToastNotification
+        visible={toastVisible}
+        message="AP Agent · 2026-04 月结完成，点击查看 →"
+        href="/agents/ap-agent/sessions/demo-1?state=complete"
+        onDismiss={() => setToastVisible(false)}
+      />
     </div>
   )
 }
