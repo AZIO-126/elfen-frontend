@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { use, useState, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { TopBar } from "@/components/layout/TopBar"
 import { TasksProgressBar } from "@/components/session/TasksProgressBar"
@@ -88,22 +88,16 @@ export default function SessionPage({ params, searchParams }: Props) {
   const router = useRouter()
   const chatRef = useRef<HTMLDivElement>(null)
 
-  const [agentId, setAgentId] = useState("ap-agent")
-  const [sessionState, setSessionState] = useState<SessionState>("empty")
+  // Unwrap async params/searchParams with React.use() (Next.js 16 requirement)
+  const { agentId } = use(params)
+  const { state: stateParam } = use(searchParams)
+  const sessionState = (stateParam as SessionState | undefined) ?? "empty"
+
   const [inputValue, setInputValue] = useState("")
   const [claimSelected, setClaimSelected] = useState<Set<string>>(new Set())
 
   const { openCanvas, openExpandedTable, expandedTableOpen, closeExpandedTable, canvasOpen } = useUIStore()
   const { selectedRows, autoPrompt, clearRows, addRow } = useSelectionStore()
-
-  // Resolve async params
-  useEffect(() => {
-    params.then(p => setAgentId(p.agentId))
-    searchParams.then(sp => {
-      const s = sp.state as SessionState | undefined
-      setSessionState(s ?? "empty")
-    })
-  }, [params, searchParams])
 
   // Sync autoPrompt to input
   useEffect(() => {

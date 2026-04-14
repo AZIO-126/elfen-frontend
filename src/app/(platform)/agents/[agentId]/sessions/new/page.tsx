@@ -1,5 +1,5 @@
 "use client"
-import { useState } from "react"
+import { use, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { AgentAvatar } from "@/components/agents/AgentAvatar"
@@ -9,11 +9,12 @@ import { ClaimedOrdersModal } from "@/components/session/ClaimedOrdersModal"
 import { useUIStore } from "@/lib/store/useUIStore"
 
 interface Props {
-  params: { agentId: string }
+  params: Promise<{ agentId: string }>
 }
 
 export default function NewSessionPage({ params }: Props) {
-  const agent = AGENTS.find(a => a.id === params.agentId) ?? AGENTS[0]
+  const { agentId } = use(params)
+  const agent = AGENTS.find(a => a.id === agentId) ?? AGENTS[0]
   const router = useRouter()
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [inputValue, setInputValue] = useState("")
@@ -29,7 +30,7 @@ export default function NewSessionPage({ params }: Props) {
   }
 
   const handlePickTask = (href: string) => {
-    router.push(`/agents/${params.agentId}/sessions/demo-1${href}`)
+    router.push(`/agents/${agentId}/sessions/demo-1${href}`)
   }
 
   const statusBadgeStyle = (status: string): React.CSSProperties => {
@@ -199,7 +200,7 @@ export default function NewSessionPage({ params }: Props) {
               {selected.size > 0 && (
                 <>
                   <button
-                    onClick={() => router.push(`/agents/${params.agentId}/sessions/demo-1?state=multi-select`)}
+                    onClick={() => router.push(`/agents/${agentId}/sessions/demo-1?state=multi-select`)}
                     style={{ height: 28, padding: "0 10px", background: "#1B6B3A", color: "#FFFFFF", border: "none", borderRadius: 4, fontSize: 11, cursor: "pointer", fontFamily: "inherit" }}
                   >
                     📎 Reference 到 Chat ({selected.size})
