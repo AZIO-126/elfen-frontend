@@ -10,7 +10,7 @@ interface AgentCardProps {
 export function AgentCard({ agent }: AgentCardProps) {
   return (
     <div
-      className="group flex flex-col gap-2.5 cursor-pointer"
+      className="group flex flex-col gap-2.5"
       style={{
         background: "#FFFFFF",
         border: "1px solid #E5E7EB",
@@ -18,6 +18,7 @@ export function AgentCard({ agent }: AgentCardProps) {
         padding: 16,
         boxShadow: "var(--elfen-shadow-1)",
         transition: "box-shadow 200ms, border-color 200ms",
+        position: "relative",
       }}
       onMouseEnter={e => {
         const el = e.currentTarget as HTMLDivElement
@@ -30,19 +31,32 @@ export function AgentCard({ agent }: AgentCardProps) {
         el.style.borderColor = "#E5E7EB"
       }}
     >
+      {/* Invisible full-card link — sits behind everything, enables card-body click */}
+      <Link
+        href={`/agents/${agent.id}`}
+        aria-label={`打开 ${agent.name} 配置页`}
+        style={{
+          position: "absolute",
+          inset: 0,
+          borderRadius: 8,
+          zIndex: 0,
+        }}
+      />
+
       {/* Top row: avatar + menu */}
-      <div className="flex items-start justify-between">
+      <div className="flex items-start justify-between" style={{ position: "relative", zIndex: 1 }}>
         <AgentAvatar initials={agent.avatarInitials} size={40} />
         <button
           className="w-7 h-7 flex items-center justify-center rounded text-sm text-gray-400 hover:bg-[#F0F1F3] transition-colors"
           style={{ border: "none", background: "transparent", cursor: "pointer", fontSize: 16 }}
+          onClick={e => e.preventDefault()}
         >
           •••
         </button>
       </div>
 
       {/* Name + description */}
-      <div>
+      <div style={{ position: "relative", zIndex: 1 }}>
         <div style={{ fontSize: 14, fontWeight: 600, color: "#1A1D21", marginBottom: 3 }}>
           {agent.name}
         </div>
@@ -62,7 +76,7 @@ export function AgentCard({ agent }: AgentCardProps) {
       </div>
 
       {/* Last updated */}
-      <div style={{ fontSize: 11, color: "#9CA3AF" }}>
+      <div style={{ fontSize: 11, color: "#9CA3AF", position: "relative", zIndex: 1 }}>
         最近更新：{agent.lastUpdated}
       </div>
 
@@ -71,6 +85,8 @@ export function AgentCard({ agent }: AgentCardProps) {
         <Link
           href={`/agents/${agent.id}/sessions/${agent.recentTask.sessionId}`}
           style={{
+            position: "relative",
+            zIndex: 1,
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
@@ -90,7 +106,7 @@ export function AgentCard({ agent }: AgentCardProps) {
       )}
 
       {/* Actions */}
-      <div className="flex items-center gap-3 mt-1">
+      <div className="flex items-center gap-3 mt-1" style={{ position: "relative", zIndex: 1 }}>
         <Link
           href={`/agents/${agent.id}/sessions/new`}
           className="flex items-center justify-center flex-1 text-white text-sm font-medium"

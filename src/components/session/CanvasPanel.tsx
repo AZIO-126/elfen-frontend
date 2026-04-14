@@ -2,7 +2,11 @@
 import { useState, useEffect } from "react"
 import { useUIStore } from "@/lib/store/useUIStore"
 
-export function CanvasPanel() {
+interface CanvasPanelProps {
+  onClose?: () => void
+}
+
+export function CanvasPanel({ onClose }: CanvasPanelProps) {
   const { canvasOpen, canvasEmail, closeCanvas } = useUIStore()
 
   const [to, setTo] = useState("")
@@ -28,6 +32,7 @@ export function CanvasPanel() {
   const handleClose = () => {
     setSent(false)
     closeCanvas()
+    onClose?.()
   }
 
   return (

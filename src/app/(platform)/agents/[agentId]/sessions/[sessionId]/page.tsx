@@ -187,6 +187,7 @@ export default function SessionPage({ params, searchParams }: Props) {
 
   const handleOpenCanvas = (idx: number) => {
     openCanvas(EMAIL_DRAFTS[idx])
+    router.push('?state=canvas')
   }
 
   return (
@@ -491,7 +492,7 @@ export default function SessionPage({ params, searchParams }: Props) {
 
         {/* Right panels */}
         {isComplete && <FilesPanel files={displayFiles} />}
-        {canvasOpen && <CanvasPanel />}
+        {canvasOpen && <CanvasPanel onClose={() => router.push('?state=email-reply')} />}
       </div>
 
       {/* Expanded table modal */}
