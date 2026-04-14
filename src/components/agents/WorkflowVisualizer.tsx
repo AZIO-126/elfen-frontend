@@ -1,3 +1,5 @@
+"use client"
+
 import type { WorkflowStep } from "@/lib/mock/agents"
 
 interface WorkflowVisualizerProps {

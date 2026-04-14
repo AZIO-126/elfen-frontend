@@ -1,3 +1,5 @@
+"use client"
+
 import type { Agent } from "@/lib/mock/agents"
 
 const PREINSTALLED = [
