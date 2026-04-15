@@ -19,6 +19,7 @@ export function AgentCard({ agent }: AgentCardProps) {
         boxShadow: "var(--elfen-shadow-1)",
         transition: "box-shadow 200ms, border-color 200ms",
         position: "relative",
+        cursor: "pointer",
       }}
       onMouseEnter={e => {
         const el = e.currentTarget as HTMLDivElement
@@ -31,32 +32,31 @@ export function AgentCard({ agent }: AgentCardProps) {
         el.style.borderColor = "#E5E7EB"
       }}
     >
-      {/* Invisible full-card link — sits behind everything, enables card-body click */}
+      {/* Full-card link at z-index 0 — covers entire card */}
       <Link
         href={`/agents/${agent.id}`}
         aria-label={`打开 ${agent.name} 配置页`}
-        style={{
-          position: "absolute",
-          inset: 0,
-          borderRadius: 8,
-          zIndex: 0,
-        }}
+        style={{ position: "absolute", inset: 0, borderRadius: 8, zIndex: 0 }}
       />
 
-      {/* Top row: avatar + menu */}
+      {/* Top row: avatar (non-interactive) + ••• button (interactive) */}
       <div className="flex items-start justify-between" style={{ position: "relative", zIndex: 1 }}>
-        <AgentAvatar initials={agent.avatarInitials} size={40} />
+        {/* Avatar passes clicks through to the full-card link */}
+        <div style={{ pointerEvents: "none" }}>
+          <AgentAvatar initials={agent.avatarInitials} size={40} />
+        </div>
+        {/* ••• button is interactive — stops propagation so card link doesn't fire */}
         <button
           className="w-7 h-7 flex items-center justify-center rounded text-sm text-gray-400 hover:bg-[#F0F1F3] transition-colors"
-          style={{ border: "none", background: "transparent", cursor: "pointer", fontSize: 16 }}
-          onClick={e => e.preventDefault()}
+          style={{ border: "none", background: "transparent", cursor: "pointer", fontSize: 16, position: "relative", zIndex: 2 }}
+          onClick={e => e.stopPropagation()}
         >
           •••
         </button>
       </div>
 
-      {/* Name + description */}
-      <div style={{ position: "relative", zIndex: 1 }}>
+      {/* Name + description — pointer-events none, clicks pass to full-card link */}
+      <div style={{ position: "relative", zIndex: 1, pointerEvents: "none" }}>
         <div style={{ fontSize: 14, fontWeight: 600, color: "#1A1D21", marginBottom: 3 }}>
           {agent.name}
         </div>
@@ -75,18 +75,18 @@ export function AgentCard({ agent }: AgentCardProps) {
         </div>
       </div>
 
-      {/* Last updated */}
-      <div style={{ fontSize: 11, color: "#9CA3AF", position: "relative", zIndex: 1 }}>
+      {/* Last updated — pointer-events none */}
+      <div style={{ fontSize: 11, color: "#9CA3AF", position: "relative", zIndex: 1, pointerEvents: "none" }}>
         最近更新：{agent.lastUpdated}
       </div>
 
-      {/* Recent task accent */}
+      {/* Recent task accent — interactive link, z-index 2 so it overrides full-card link */}
       {agent.recentTask && (
         <Link
-          href={`/agents/${agent.id}/sessions/${agent.recentTask.sessionId}`}
+          href={`/agents/${agent.id}/sessions/${agent.recentTask.sessionId}?state=complete`}
           style={{
             position: "relative",
-            zIndex: 1,
+            zIndex: 2,
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
@@ -99,14 +99,15 @@ export function AgentCard({ agent }: AgentCardProps) {
           }}
           onMouseEnter={e => (e.currentTarget.style.background = "#ECFDF5")}
           onMouseLeave={e => (e.currentTarget.style.background = "#F7FBF9")}
+          onClick={e => e.stopPropagation()}
         >
           <span style={{ fontSize: 11, color: "#1A1D21" }}>{agent.recentTask.summary}</span>
           <span style={{ fontSize: 10, color: "#1B6B3A", fontWeight: 500, flexShrink: 0 }}>查看 →</span>
         </Link>
       )}
 
-      {/* Actions */}
-      <div className="flex items-center gap-3 mt-1" style={{ position: "relative", zIndex: 1 }}>
+      {/* Actions — z-index 2, fully interactive */}
+      <div className="flex items-center gap-3 mt-1" style={{ position: "relative", zIndex: 2 }}>
         <Link
           href={`/agents/${agent.id}/sessions/new`}
           className="flex items-center justify-center flex-1 text-white text-sm font-medium"
@@ -119,6 +120,7 @@ export function AgentCard({ agent }: AgentCardProps) {
           }}
           onMouseEnter={e => (e.currentTarget.style.background = "#145A2B")}
           onMouseLeave={e => (e.currentTarget.style.background = "#1B6B3A")}
+          onClick={e => e.stopPropagation()}
         >
           + Chat
         </Link>
@@ -140,6 +142,7 @@ export function AgentCard({ agent }: AgentCardProps) {
             e.currentTarget.style.color = "#5C6370"
             e.currentTarget.style.textDecoration = "none"
           }}
+          onClick={e => e.stopPropagation()}
         >
           👤 Create Team
         </button>
