@@ -1,5 +1,6 @@
 "use client"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { AgentAvatar } from "./AgentAvatar"
 import type { Agent } from "@/lib/mock/agents"
 
@@ -8,6 +9,7 @@ interface AgentCardProps {
 }
 
 export function AgentCard({ agent }: AgentCardProps) {
+  const router = useRouter()
   return (
     <div
       className="group flex flex-col gap-2.5"
@@ -49,7 +51,7 @@ export function AgentCard({ agent }: AgentCardProps) {
         <button
           className="w-7 h-7 flex items-center justify-center rounded text-sm text-gray-400 hover:bg-[#F0F1F3] transition-colors"
           style={{ border: "none", background: "transparent", cursor: "pointer", fontSize: 16, position: "relative", zIndex: 2 }}
-          onClick={e => e.stopPropagation()}
+          onClick={e => { e.stopPropagation(); router.push(`/agents/${agent.id}`) }}
         >
           •••
         </button>
